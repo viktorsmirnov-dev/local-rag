@@ -1,0 +1,5 @@
+OLLAMA_URL = "http://192.168.3.191:11434"
+
+EMBEDDING_MODEL = "bge-m3"
+
+GENERATION_MODEL = "qwen3.5:4b-q4_K_M"
