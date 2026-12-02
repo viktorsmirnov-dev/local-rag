@@ -53,13 +53,46 @@ def search(
     return results[:top_k]
 
 
+def generate_answer(question: str, results: list[dict]) -> str:
+    context = "\n".join(item["text"] for item in results)
+
+    response = requests.post(
+        f"{OLLAMA_URL}/api/chat",
+        json={
+            "model": "qwen3.5:4b-q4_K_M",
+            "stream": False,
+            "think": False,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": (
+                        "Отвечай только на основе предоставленного контекста. "
+                        "Если информации недостаточно, сообщи об этом."
+                    )
+                },
+                {
+                    "role": "user",
+                    "content": f"Контекст:\n{context}\n\nВопрос: {question}"
+                }
+            ]
+        },
+        timeout=120
+    )
+
+    response.raise_for_status()
+
+    return response.json()["message"]["content"]
+
 if __name__ == "__main__":
     documents = [
         "Python — высокоуровневый язык программирования.",
         "Linux — семейство операционных систем.",
         "DMA позволяет передавать данные без участия процессора.",
         "FastAPI — фреймворк для разработки REST API.",
-        "STM32 — семейство микроконтроллеров."
+        "STM32 — семейство микроконтроллеров.",
+        "Для изучения программирования необходимо освоить "
+        "синтаксис Python, алгоритмы, структуры данных "
+        "и регулярно создавать собственные проекты."
     ]
 
     database = []
@@ -76,4 +109,10 @@ if __name__ == "__main__":
 
     for result in results:
         print(f"{result['score']:.4f} | {result['text']}")
+
+
+    answer = generate_answer(question, results)
+
+    print("\nОтвет нейросети:")
+    print(answer)
 
