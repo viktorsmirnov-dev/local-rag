@@ -6,3 +6,7 @@ EMBEDDING_MODEL = "bge-m3"
 
 #GENERATION_MODEL = "qwen3.5:4b-q4_K_M"
 GENERATION_MODEL = "gpt-oss:20b"
+
+QDRANT_URL = "http://localhost:6333"
+COLLECTION_NAME = "documents"
+VECTOR_SIZE = 1024
