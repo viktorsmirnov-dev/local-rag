@@ -1,42 +1,37 @@
-import requests
-import math
-
+from loader import load_pdf
+from chunking import split_text
 from embeddings import get_embedding
-from retrieval import search, cosine_similarity
+from retrieval import search
 from generation import generate_answer
 
 
-
 if __name__ == "__main__":
-    documents = [
-        "Python — высокоуровневый язык программирования.",
-        "Linux — семейство операционных систем.",
-        "DMA позволяет передавать данные без участия процессора.",
-        "FastAPI — фреймворк для разработки REST API.",
-        "STM32 — семейство микроконтроллеров.",
-        "Для изучения программирования необходимо освоить "
-        "синтаксис Python, алгоритмы, структуры данных "
-        "и регулярно создавать собственные проекты."
-    ]
+    text = load_pdf("documents/test.pdf")
+
+    chunks = split_text(
+        text,
+        chunk_size=200,
+        overlap=50
+    )
 
     database = []
 
-    for text in documents:
+    for chunk in chunks:
         database.append({
-            "text": text,
-            "embedding": get_embedding(text)
+            "text": chunk,
+            "embedding": get_embedding(chunk)
         })
+
+    print(f"Загружено фрагментов: {len(database)}")
 
     question = input("Введите вопрос: ")
 
-    results = search(question, database, top_k=1)
+    results = search(question, database, top_k=2)
 
     for result in results:
         print(f"{result['score']:.4f} | {result['text']}")
-
 
     answer = generate_answer(question, results)
 
     print("\nОтвет нейросети:")
     print(answer)
-

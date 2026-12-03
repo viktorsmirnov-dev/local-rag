@@ -1,11 +1,11 @@
 import requests
 
-from config import EMBEDDING_MODEL, OLLAMA_URL
+from config import EMBEDDING_MODEL, OLLAMA_EMBEDDING_URL
 
 
 def get_embedding(text: str) -> list[float]:
     response = requests.post(
-        f"{OLLAMA_URL}/api/embed",
+        f"{OLLAMA_EMBEDDING_URL}/api/embed",
         json = {
             "model": EMBEDDING_MODEL,
             "input": text,
